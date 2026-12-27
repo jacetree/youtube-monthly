@@ -3515,7 +3515,102 @@
 "full": true,
 "partial": false,
 "threshold": 46747730
+},
+{
+"at": "2026-12-27T03:03",
+"list": "2026-12_ALL",
+"top": 100,
+"via": {
+"t": 59,
+"c": 15,
+"s": 14,
+"x": 6,
+"o": 3,
+"p": 3
+},
+"searchMiss": 83.0,
+"viaMiss": 85.6,
+"known": 97,
+"trend": 3617,
+"trendInTop": 13,
+"full": true,
+"partial": false,
+"threshold": 88078435
+},
+{
+"at": "2026-12-27T03:03",
+"list": "2026-06_ALL",
+"top": 100,
+"via": {
+"s": 69,
+"p": 31
+},
+"searchMiss": 31.0,
+"viaMiss": 0.0,
+"known": 69,
+"trend": 0,
+"trendInTop": 0,
+"full": true,
+"partial": false,
+"threshold": 60593234
+},
+{
+"at": "2026-12-27T03:04",
+"list": "2026-12_IN",
+"top": 100,
+"via": {
+"t": 52,
+"c": 22,
+"s": 23,
+"p": 3
+},
+"searchMiss": 77.0,
+"viaMiss": 76.3,
+"known": 97,
+"trend": 631,
+"trendInTop": 13,
+"full": true,
+"partial": false,
+"threshold": 79457194
+},
+{
+"at": "2026-12-27T03:05",
+"list": "2026-12_US",
+"top": 100,
+"via": {
+"t": 33,
+"c": 38,
+"s": 27,
+"p": 1,
+"o": 1
+},
+"searchMiss": null,
+"viaMiss": 72.7,
+"known": 99,
+"trend": 639,
+"trendInTop": 8,
+"full": false,
+"partial": false,
+"threshold": 65294475
+},
+{
+"at": "2026-12-27T03:05",
+"list": "2026-12_ID",
+"top": 100,
+"via": {
+"c": 29,
+"t": 47,
+"s": 24
+},
+"searchMiss": null,
+"viaMiss": 76.0,
+"known": 100,
+"trend": 614,
+"trendInTop": 9,
+"full": false,
+"partial": false,
+"threshold": 68775214
 }
 ],
-"updated": "2026-12-26T12:26"
+"updated": "2026-12-27T11:54"
 }
