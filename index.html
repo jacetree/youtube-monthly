@@ -332,7 +332,7 @@ window.trendLock=async function(verify){
   const set=v=>{try{v?localStorage.setItem(K,v):localStorage.removeItem(K)}catch(_){}};
   const tryPw=async p=>{try{return !!(await verify(p))}catch(_){return false}};
   const saved=get();
-  if(saved){if(await tryPw(saved))return saved;set("")}
+  if(saved&&await tryPw(saved))return saved;
   document.body.classList.add("locked");
   const box=document.createElement("div");box.id="trendlock";box.className="lock";
   box.innerHTML='<h1>트렌드 사이트</h1><div class="sub">비밀번호를 한 번 넣으면 이 컴퓨터에서는 다시 묻지 않아요.</div>'
@@ -461,6 +461,11 @@ const fmt=n=>n==null?'-':n>=1e8?(n/1e8).toFixed(1)+'억':n>=1e4?(n/1e4).toFixed(
 const dur=s=>{const m=Math.floor(s/60),x=s%60,h=Math.floor(m/60);return h?`${h}:${String(m%60).padStart(2,'0')}:${String(x).padStart(2,'0')}`:`${m}:${String(x).padStart(2,'0')}`};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
+// 댓글 분석 링크(12/28): 묶은 주소(*.pages.dev/<비공개 경로>/monthly/) 안이면 옆 폴더 ../comments/ 로 바로.
+// 단독 주소(github.io)는 비공개 경로를 몰라요 → 루트 잠금 화면으로 보내고, 거기서 비밀번호를 풀면 댓글 분석으로 가요(경로는 코드 · 주소에 안 나옴).
+const cmtLink=u=>/^\/[^\/]+\/monthly\//.test(location.pathname)&&location.hostname.endsWith('.pages.dev')
+  ?'../comments/?url='+encodeURIComponent(u):'https://ghs-trend.pages.dev/#sn='+encodeURIComponent('{"go":"comments/"}');
+
 let CK=null,META=null;
 const b64=s=>Uint8Array.from(atob(s.trim()),c=>c.charCodeAt(0));
 async function deriveKey(pw){const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
@@ -469,7 +474,10 @@ async function dec(name){const r=await fetch(`data/${name}.enc`,{cache:'no-cache
   const p=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},CK,b.slice(12));return JSON.parse(new TextDecoder().decode(p))}
 async function unlock(){// 공개판 잠금: 다섯 사이트 공통 비밀번호(trendLock 이 이 브라우저에 기억)
   META=await (await fetch('data/meta.json',{cache:'no-cache'})).json();
-  await trendLock(async pw=>{CK=await deriveKey(pw);MAN=await dec('manifest');return true})}
+  await trendLock(async pw=>{try{CK=await deriveKey(pw);MAN=await dec('manifest');return true}
+    catch(e){if(e.name==='OperationError')return false; // 풀기 실패만 '비밀번호 틀림' · 자료를 못 받은 것은 틀림이 아니에요(공통 비밀번호를 지우지 않게 · 12/28)
+      const t='데이터를 못 불러왔어요 · 새로고침해 주세요',m=document.querySelector('#trendlock .msg');if(m)m.textContent=t;else $('list').innerHTML=`<div class="empty">${t}</div>`;
+      return new Promise(()=>{})}})}
 // 공개 사이트는 보기 전용: 매일 자동으로 미리 만들어 둔 목록만 보여줌(사이트에 API 키 없음)
 async function staticLoad(mo,region,gen){
   if(!MAN.months.includes(mo)||!MAN.prebuilt.includes(gen))throw new Error('이 목록은 아직 준비되지 않았어요. 매일 오전 8시 50분쯤 자동으로 채워져요.');
@@ -545,7 +553,7 @@ function render(metaOnly){
   $('list').innerHTML=a.length?`<div class="board"><div class="head"><span class="rank">순위</span><span></span><span>영상</span><span class="right">조회수</span><span class="right likes">좋아요</span></div>`+a.map(x=>`<div class="row"><span class="rank">${x.rank}</span>
    <a class="tlink" href="${esc(x.url)}" target="_blank" rel="noopener" data-i="${esc(x.id)}">${x.thumb?`<img class="thumb lg${x.short?' v':''}" loading="lazy" src="${esc(x.thumb)}" alt="">`:`<span class="thumb lg${x.short?' v':''}"></span>`}</a>
    <div style="min-width:0"><div class="title"><a href="${esc(x.url)}" target="_blank" rel="noopener" data-i="${esc(x.id)}">${esc(x.title)}</a></div>
-   <div class="sub">${fireOf(x)?`<span class="badge warn" title="같은 나이 영상들의 시간당 가운데값보다 이만큼 빨라요">🔥 ${fireOf(x)>=10?Math.round(fireOf(x)):fireOf(x).toFixed(1)}배</span> `:''}${DATA.newIds&&DATA.newIds.includes(x.id)?'<span class="badge new" title="직전 갱신 목록에 없던 영상">NEW</span> ':''}${DATA.newCh&&DATA.newCh.includes(x.channelId)?'<span class="badge new" title="지난달 같은 목록에 없던 채널">새 채널</span> ':''}${DATA.team&&DATA.team.includes(x.id)?'<span class="badge meme">우리 팀</span> ':''}${xrBadge(x.id)}${x.short?'<span class="badge gray">Shorts</span>':'<span class="badge gray">롱폼</span>'} ${esc(x.channel)} · ${x.published.slice(0,10)} · ${dur(x.duration)} · 댓글 <span class="num">${fmt(x.comments)}</span> · <a href="https://comment-analyzer-x6c3.onrender.com/?url=${encodeURIComponent(x.url)}" target="_blank" rel="noopener">댓글 분석</a></div></div>
+   <div class="sub">${fireOf(x)?`<span class="badge warn" title="같은 나이 영상들의 시간당 가운데값보다 이만큼 빨라요">🔥 ${fireOf(x)>=10?Math.round(fireOf(x)):fireOf(x).toFixed(1)}배</span> `:''}${DATA.newIds&&DATA.newIds.includes(x.id)?'<span class="badge new" title="직전 갱신 목록에 없던 영상">NEW</span> ':''}${DATA.newCh&&DATA.newCh.includes(x.channelId)?'<span class="badge new" title="지난달 같은 목록에 없던 채널">새 채널</span> ':''}${DATA.team&&DATA.team.includes(x.id)?'<span class="badge meme">우리 팀</span> ':''}${xrBadge(x.id)}${x.short?'<span class="badge gray">Shorts</span>':'<span class="badge gray">롱폼</span>'} ${esc(x.channel)} · ${x.published.slice(0,10)} · ${dur(x.duration)} · 댓글 <span class="num">${fmt(x.comments)}</span> · <a href="${cmtLink(x.url)}" target="_blank" rel="noopener">댓글 분석</a></div></div>
    <span class="big">${fmt(x.views)}${hourNow(x)!=null?`<span class="gain" title="지금 시간당 조회수(직전 갱신과의 차이 ÷ ${DATA.gainHours}시간)"><b>시간당 ${fmt(Math.round(hourNow(x)))}</b></span>`:hourAvg(x)!=null?`<span class="gain" title="평균 시간당 조회수(누적 ÷ 올린 뒤 지난 시간)">시간당 ${fmt(Math.round(hourAvg(x)))} (평균)</span>`:''}</span><span class="right num likes">${fmt(x.likes)}</span></div>`).join('')+'</div>':'<div class="empty">조건에 맞는 영상이 없어요.</div>';
 }
 ['shorts','sort'].forEach(i=>$(i).onchange=()=>render());
@@ -580,7 +588,7 @@ async function openDetail(id){
    <div class="mstats"><div><b>${fmt(x.views)}</b><span>조회수</span></div><div><b>${fmt(x.likes)}</b><span>좋아요</span></div><div><b>${fmt(x.comments)}</b><span>댓글</span></div><div><b>${lr}</b><span>좋아요 비율</span></div></div>
    <div id="mexp" data-id="${esc(x.id)}">${expHtml(x)}</div>
    <div id="mdesc">${descHtml(x)}</div>
-   <div class="mbtns"><a class="btn primary" href="${esc(x.url)}" target="_blank" rel="noopener">YouTube에서 보기</a><a class="btn" href="https://www.youtube.com/channel/${encodeURIComponent(x.channelId)}" target="_blank" rel="noopener">채널 보기</a><a class="btn" href="https://comment-analyzer-x6c3.onrender.com/?url=${encodeURIComponent(x.url)}" target="_blank" rel="noopener">댓글 분석</a></div></div>`;
+   <div class="mbtns"><a class="btn primary" href="${esc(x.url)}" target="_blank" rel="noopener">YouTube에서 보기</a><a class="btn" href="https://www.youtube.com/channel/${encodeURIComponent(x.channelId)}" target="_blank" rel="noopener">채널 보기</a><a class="btn" href="${cmtLink(x.url)}" target="_blank" rel="noopener">댓글 분석</a></div></div>`;
   $('modal').classList.add('on');document.body.style.overflow='hidden';
   if(!EXPL)loadExpl().then(()=>{const m=$('mexp');if(m&&m.dataset.id===x.id&&$('modal').classList.contains('on'))m.innerHTML=expHtml(x)});
   if(x.desc===undefined){try{// 예전에 저장된 목록엔 설명이 없어 1번(사용량 1) 가져옴
