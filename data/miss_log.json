@@ -4084,7 +4084,152 @@
 "full": true,
 "partial": false,
 "threshold": 1332838
+},
+{
+"at": "2027-01-02T03:49",
+"list": "2027-01_ALL",
+"top": 100,
+"via": {
+"t": 41,
+"c": 16,
+"x": 13,
+"s": 30
+},
+"searchMiss": null,
+"viaMiss": 70.0,
+"known": 100,
+"trend": 1159,
+"trendInTop": 52,
+"full": false,
+"partial": false,
+"threshold": 7591123
+},
+{
+"at": "2027-01-02T03:49",
+"list": "2027-01_IN",
+"top": 100,
+"via": {
+"t": 20,
+"c": 20,
+"s": 60
+},
+"searchMiss": null,
+"viaMiss": 40.0,
+"known": 100,
+"trend": 151,
+"trendInTop": 28,
+"full": false,
+"partial": false,
+"threshold": 5825301
+},
+{
+"at": "2027-01-02T03:49",
+"list": "2027-01_US",
+"top": 100,
+"via": {
+"t": 18,
+"c": 23,
+"s": 59
+},
+"searchMiss": null,
+"viaMiss": 41.0,
+"known": 100,
+"trend": 233,
+"trendInTop": 23,
+"full": false,
+"partial": false,
+"threshold": 5685483
+},
+{
+"at": "2027-01-02T03:49",
+"list": "2027-01_ID",
+"top": 100,
+"via": {
+"s": 78,
+"t": 10,
+"c": 12
+},
+"searchMiss": 22.0,
+"viaMiss": 22.0,
+"known": 100,
+"trend": 195,
+"trendInTop": 15,
+"full": true,
+"partial": false,
+"threshold": 5750947
+},
+{
+"at": "2027-01-02T03:49",
+"list": "2027-01_MX",
+"top": 100,
+"via": {
+"t": 10,
+"s": 77,
+"c": 13
+},
+"searchMiss": 23.0,
+"viaMiss": 23.0,
+"known": 100,
+"trend": 189,
+"trendInTop": 18,
+"full": true,
+"partial": false,
+"threshold": 5310784
+},
+{
+"at": "2027-01-02T03:49",
+"list": "2027-01_JP",
+"top": 100,
+"via": {
+"s": 83,
+"c": 17
+},
+"searchMiss": 17.0,
+"viaMiss": 17.0,
+"known": 100,
+"trend": 239,
+"trendInTop": 2,
+"full": true,
+"partial": false,
+"threshold": 4710186
+},
+{
+"at": "2027-01-02T03:49",
+"list": "2027-01_KR",
+"top": 100,
+"via": {
+"s": 78,
+"c": 21,
+"t": 1
+},
+"searchMiss": 22.0,
+"viaMiss": 22.0,
+"known": 100,
+"trend": 197,
+"trendInTop": 2,
+"full": true,
+"partial": false,
+"threshold": 4001787
+},
+{
+"at": "2027-01-02T03:49",
+"list": "2027-01_ALL_ganim",
+"top": 100,
+"via": {
+"t": 33,
+"x": 15,
+"r": 49,
+"s": 3
+},
+"searchMiss": 97.0,
+"viaMiss": 97.0,
+"known": 100,
+"trend": 33,
+"trendInTop": 33,
+"full": true,
+"partial": false,
+"threshold": 8824
 }
 ],
-"updated": "2027-01-01T13:06"
+"updated": "2027-01-02T12:44"
 }
